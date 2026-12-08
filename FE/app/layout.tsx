@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { Chiron_GoRound_TC } from "next/font/google";
+import AuthContext from "@/app/contexts/authcontext";
+import Navbar from "@/app/ui/navbar";
 import "./globals.css";
 
 const chiron = Chiron_GoRound_TC({
   subsets: ["latin"],
-  display: "swap",
+  fallback: ["Arial", "Helvetica", "sans-serif"],
+  adjustFontFallback: false,
 });
 
 export const metadata: Metadata = {
@@ -14,8 +17,16 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${chiron.className} h-full antialiased`}>
-      <body className="flex min-h-full flex-col items-center">{children}</body>
+    <html
+      lang="en"
+      className={`${chiron.className} h-full scrollbar-thin scrollbar-thumb-taupe-400 antialiased`}
+    >
+      <body className="flex min-h-dvh flex-col items-center">
+        <AuthContext value={null}>
+          <Navbar />
+          {children}
+        </AuthContext>
+      </body>
     </html>
   );
 }
