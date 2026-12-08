@@ -1,0 +1,62 @@
+# EC2 배포용 (서버의 ~/zzimmandu 에 이 파일과 .env 를 둔다)
+# 로컬 개발용은 BE/docker-compose.yml 을 그대로 쓴다.
+name: zzimmandu
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: zzimmandu-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_USERNAME}
+      MYSQL_PASSWORD: ${DB_PASSWORD}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      TZ: Asia/Seoul
+    command:
+      - --character-set-server=utf8mb4
+      - --collation-server=utf8mb4_unicode_ci
+      # 메모리 1GB 서버에 맞춘 절약 설정
+      - --innodb-buffer-pool-size=128M
+      - --performance-schema=OFF
+      - --max-connections=50
+    # ports 없음: 3306은 외부에 열지 않고 app 컨테이너만 접속
+    volumes:
+      - mysql-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    mem_limit: 400m
+
+  app:
+    image: ${DOCKERHUB_USERNAME}/zzimmandu-be:${IMAGE_TAG:-latest}
+    container_name: zzimmandu-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:mysql://mysql:3306/${DB_NAME}?serverTimezone=Asia/Seoul&characterEncoding=UTF-8
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD}
+      JWT_SECRET: ${JWT_SECRET}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+      FILE_UPLOAD_DIR: /app/uploads
+      SPRING_JPA_SHOW_SQL: "false"
+      SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "false"
+    volumes:
+      - ./uploads:/app/uploads
+    ports:
+      # 지금은 80으로 바로 연다. Nginx + HTTPS 붙이면 "127.0.0.1:8080:8080" 으로 바꾼다.
+      - "80:8080"
+    mem_limit: 550m
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  mysql-data:

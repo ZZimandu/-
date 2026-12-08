@@ -1,0 +1,10 @@
+# 비밀값과 로컬 산출물은 이미지에 넣지 않는다
+.env
+.env.*
+uploads/
+build/
+.gradle/
+.idea/
+*.iml
+HELP.md
+docker-compose.yml
