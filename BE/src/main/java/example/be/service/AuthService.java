@@ -53,6 +53,6 @@ public class AuthService {
 
         // 3. 토큰 발급
         String token = jwtProvider.createToken(member.getId());
-        return new LoginResponse(token);
+        return new LoginResponse(token, member.getId(), member.getEmail());
     }
 }

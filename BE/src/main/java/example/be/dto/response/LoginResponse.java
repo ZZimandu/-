@@ -8,5 +8,7 @@ import lombok.Getter;
 @AllArgsConstructor
 public class LoginResponse {
     private String accessToken;
+    private Long memberId;
+    private String email;
 }
-// accessToken를 돌려준다..
+// accessToken과 회원 id, 이메일을 돌려준다.
