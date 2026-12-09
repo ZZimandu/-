@@ -22,7 +22,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 
-// @AuthenticationPrincipal Long memberId : JwtFilter가 토큰에서 꺼내 넣어 둔 로그인 회원 id
+// @AuthenticationPrincipal Long memberId : 로그인할 때 세션에 저장해 둔 로그인 회원 id
 @Tag(name = "장소", description = "장소 찜하기, 조회, 방문 여부, 메모")
 @RestController
 @RequiredArgsConstructor
